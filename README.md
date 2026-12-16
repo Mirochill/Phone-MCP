@@ -1,5 +1,7 @@
 <div align="center">
 
+**0.19.1 (Cloudflare only)** fixes OAuth registration expiry during ongoing use. [Update the Worker](docs/updating.md). Android and Node stay at 0.19.0.
+
 **0.19.0:** branching conditional trees (six levels / 32 cases), four independently armed plans per session, `phone_plan_list`, and goal-persistence guidance. A finished plan is not a finished user task. [Contract, examples and limits](docs/conditional-plans.md).
 
 Android and relay **0.19.0** use named accessible chess squares when available, rereading the complete board after selection. This avoids black-raster preconditions and false layout failures caused by legal-move highlights; coordinate fallback stays guarded. The catalog contains **66 tools / 62 operations**. See [verified behavior and limits](docs/verification.md).
@@ -21,7 +23,7 @@ Transfer local files, manage notifications, and capture only the AI app from its
 
 Phone MCP connects an Android companion to an AI client over authenticated [MCP](https://modelcontextprotocol.io/). Your personal relay exposes HTTPS tools; the phone connects outbound over WebSocket. Cloudflare hosting works while your PC is off. The AI runs in your chosen client; Phone MCP does not supply a model or keep a conversation running by itself.
 
-This repository contains the current **editable Android source**, both relay implementations, locked dependencies, setup helpers, tests and the verified developer-signed APK. Relay and Android **0.19.0**, package `fr.phonemcp`, version code **69**. [Prepared conditional responses](docs/conditional-plans.md). [Release notes](CHANGELOG.md) · [Source provenance](docs/source-provenance.md) · [Verification and limits](docs/verification.md).
+This repository contains the current **editable Android source**, both relay implementations, locked dependencies, setup helpers, tests and the verified developer-signed APK. Cloudflare **0.19.1**, Node and Android **0.19.0**, package `fr.phonemcp`, version code **69**. [Prepared conditional responses](docs/conditional-plans.md). [Release notes](CHANGELOG.md) · [Source provenance](docs/source-provenance.md) · [Verification and limits](docs/verification.md).
 
 ## What is new since the first public release
 

@@ -2,7 +2,7 @@
 
 **Installing a new APK or clicking Update/Refresh in ChatGPT does not update every layer.** Updating this GitHub repository does not deploy other users' Workers. Each self-hosted user must update their own relay and Android app, then refresh their own AI client's tool metadata when it changes. A custom plugin refresh affects that connection; it is not a deployment to everyone who copied the repository.
 
-For relay and Android 0.19.0, the expected inventory is **66 tools** (62 operations plus `phone_connection`, `phone_catalog`, `phone_read`, `phone_action`), API 1, catalog `9536208318cf0507`. Cloud hosting reports `0.19.0-cloud`; the Node relay reports its own version without that suffix. Future releases may legitimately change the count/hash: use their generated [tool reference](tools-reference.md) and live discovery.
+For Cloudflare 0.19.1, Node 0.19.0 and Android 0.19.0, the expected inventory is **66 tools** (62 operations plus `phone_connection`, `phone_catalog`, `phone_read`, `phone_action`), API 1, catalog `9536208318cf0507`. Cloud hosting reports `0.19.1-cloud`; the Node relay reports its own version without that suffix. Future releases may legitimately change the count/hash: use their generated [tool reference](tools-reference.md) and live discovery.
 
 ## Which update changes what?
 
@@ -62,7 +62,7 @@ These steps follow [OpenAI's custom MCP refresh flow](https://developers.openai.
 
 Ask the agent to:
 
-- Call `phone_connection` and inspect `serverVersion`, `tooling.apiVersion`, `tooling.catalogVersion` and the tool-name set. For relay 0.19.0, compare all 66 unique names with [tools.json](tools.json), not just the total. Normalize only the host/provider namespace prefix when comparing logical tool names.
+- Call `phone_connection` and inspect `serverVersion`, `tooling.apiVersion`, `tooling.catalogVersion` and the tool-name set. For either relay, compare all 66 unique names with [tools.json](tools.json), not just the total. Normalize only the host/provider namespace prefix when comparing logical tool names.
 - Call `phone_catalog` for the 62 live operations, then request the schema of an affected operation. The four discovery/gateway tools are not repeated in that operations list.
 - Compare this with the tools genuinely exposed to the agent by its host. A server advertising 66 names does not prove the host imported all 66, and a matching count does not prove identical schemas.
 - For this release, `phone_catalog({"operation":"screenshot"})` must include optional `captureSource` with `auto` / `surface`. If the named `phone_screenshot` in the chat lacks that argument, the chat has a stale named-tool definition despite having all 66 names.
@@ -99,11 +99,11 @@ Use the [copy-ready agent update prompt](agent-update-prompt.md). It requires se
 The later 0.17.0 refresh was read back as **42 write + 20 read = 62 tools**, including `phone_board_move`. The live catalog and complete name set matched; fast workflows ran through the stable gateway in the existing conversation. See [the 0.17.0 metadata check](connection-verification-0.17.0.json). This is distinct from claiming every fresh-chat named tool was executed.
 
 
-## 0.19.0 acceptance checklist (custom ChatGPT connections)
+## 0.19.1 acceptance checklist (custom ChatGPT connections)
 
 The maintainer's connection was refreshed and read back as **44 action + 22 read = 66 unique names**, including `phone_plan_list` and the new tree/persistence descriptions. This is evidence for that connection, not an automatic update of every user's client. On your connection, verify:
 
-1. Deployed relay: `0.19.0` (Node) / `0.19.0-cloud` (Cloudflare), API 1, catalog `9536208318cf0507`.
+1. Deployed relay: `0.19.0` (Node) / `0.19.1-cloud` (Cloudflare), API 1, catalog `9536208318cf0507`.
 2. Companion when required: installed `0.19.0`, code 69; a locally restarted separate-screen engine advertises conditional plans version 2. Full APK replacement interrupts sessions.
 3. ChatGPT: completed **Refresh tools**, then a **new conversation** with Phone MCP selected. Compare the exact 66 names against `tools.json`; do not execute every write action.
 4. Schema: nested `then` cases and `onUnexpected` on plan_start, read-only plan_list bound to the same app/session. Confirm the new persistence guidance and read/action annotations, not just the count.

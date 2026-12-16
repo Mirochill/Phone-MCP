@@ -1,5 +1,13 @@
 # Release history
 
+## 0.19.1 — Cloudflare OAuth registration recovery
+
+The Cloudflare relay now keeps client registrations valid for the lifetime of newly issued refresh tokens. If older registration metadata has expired or disappeared, a valid refresh can restore it without adding redirect URLs or expanding permissions. Expired and revoked grants still require sign-in.
+
+- Redeploy the [Cloudflare relay](cloudflare/README.md) to apply the fix. Check for `0.19.1-cloud` with `phone_connection`.
+- Android stays at 0.19.0 (build 69). No APK reinstall, Node relay update or tool refresh is required. The 66-tool catalog is unchanged.
+- Includes 14 regression tests for registration lifetime, recovery, rotation and revocation. This release publishes the November 15 hotfix from its source changes, with separate Cloudflare versioning. The public Worker is built from this repository, not a copy of a private deployment.
+
 ## 0.19.0 — Branching trees, independent plans and objective persistence
 
 - Add nested `then` branches for chess and exact semantic UI flows: six levels, 32 total cases, eight siblings, finite stage transitions only after verified effects; retain flat-plan compatibility.

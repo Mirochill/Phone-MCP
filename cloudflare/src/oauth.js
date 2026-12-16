@@ -29,6 +29,13 @@ export class CloudOAuth {
  }
  async issue(tx,grant){
   const access_token=randomToken(),refresh_token=randomToken(),now=Date.now();
+  // A registration must outlive every refresh token issued for that client.
+  // Legacy metadata can be repaired only after the caller has proven a valid,
+  // bound, unrevoked refresh grant (or a verified authorization code).
+  const clientKey='client:'+grant.clientId,prior=await tx.get(clientKey);
+  const client=prior??{client_id:grant.clientId,client_name:'Recovered Phone MCP client',redirect_uris:[],token_endpoint_auth_method:'none',grant_types:['authorization_code','refresh_token'],response_types:['code']};
+  await tx.put(clientKey,{...client,expires:Math.max(Number(client.expires)||0,now+31*86400000)});
+  if(!prior||prior.expires<=now)console.log(JSON.stringify({event:'oauth_client_registration_recovered',metadata:prior?'expired':'missing'}));
   await tx.put('access:'+digest(access_token),{...grant,expires:now+3600000});
   await tx.put('refresh:'+digest(refresh_token),{...grant,expires:now+30*86400000});
   await tx.put('family:'+grant.family,{revoked:false,expires:now+31*86400000});
@@ -70,7 +77,7 @@ export class CloudOAuth {
   }
   if(method==='POST' && path==='/token'){
    if(await this.limited(request,'token',60,600000))return fail('rate_limited',429);
-   const b=parsed,client=await this.get('client:'+b.client_id);if(!client)return fail('invalid_client');
+   const b=parsed,client=await this.get('client:'+b.client_id);if(!client&&b.grant_type!=='refresh_token')return fail('invalid_client');
    if(b.resource&&b.resource!==this.resource)return fail('invalid_target');
    if(b.grant_type==='authorization_code')return this.storage.transaction(async tx=>{
     const key='code:'+digest(b.code),grant=await this.get(key,tx);
@@ -78,7 +85,7 @@ export class CloudOAuth {
     await tx.delete(key);return json(await this.issue(tx,{clientId:grant.clientId,scopes:grant.scopes,family:randomUUID()}));
    });
    if(b.grant_type==='refresh_token')return this.storage.transaction(async tx=>{
-    const key='refresh:'+digest(b.refresh_token),grant=await this.get(key,tx);if(!grant||grant.clientId!==b.client_id)return fail('invalid_grant');
+    const key='refresh:'+digest(b.refresh_token),grant=await this.get(key,tx);if(!grant||grant.clientId!==b.client_id)return fail(client?'invalid_grant':'invalid_client');
     const family=await this.get('family:'+grant.family,tx);if(!family||family.revoked)return fail('invalid_grant');
     if(b.scope&&b.scope!==grant.scopes.join(' '))return fail('invalid_scope');
     await tx.delete(key);return json(await this.issue(tx,{clientId:grant.clientId,scopes:grant.scopes,family:grant.family}));

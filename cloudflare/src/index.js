@@ -4,8 +4,8 @@ import { makeMcp,WebStandardStreamableHTTPServerTransport } from '../../server/s
 import {CommandChannel,OperationScheduler} from '../../server/src/command-channel.js';
 import {uploadSelection,readUploadBody,forwardUpload,uploadFailure} from '../../server/src/direct-upload.js';
 import {updateRoute} from './updates.js';
-import {VERSION as BASE_VERSION} from '../../server/src/version.js';
-const VERSION=BASE_VERSION+'-cloud';
+import {version as cloudVersion} from './version.js';
+const VERSION=cloudVersion+'-cloud';
 const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; form-action 'self' https://chatgpt.com; base-uri 'none'; frame-ancestors 'none'"};
 export default {
  async fetch(request,env){
@@ -48,7 +48,7 @@ export class PhoneHub {
  connection(){const ws=this.sockets()[0];return {connected:!!ws,connectedSince:ws?.deserializeAttachment()?.connectedSince??null,commandInProgress:this.channel.pending.size>0,serverVersion:VERSION,requiresPC:false};}
  async command(op,args,signal){return this.channel.send(this.sockets()[0],op,args,signal);}
  async fetch(request){
-  try{const parsed=!new URL(request.url).pathname.startsWith('/uploads/')&&['POST','PUT','PATCH','DELETE'].includes(request.method)?await body(request):undefined;const response=await this.handle(request,parsed);if(new URL(request.url).pathname==='/mcp'){const method=['initialize','notifications/initialized','tools/list','tools/call','ping'].includes(parsed?.method)?parsed.method:'other';const tool=['phone_connection','phone_status','phone_notifications','phone_reply_notification','phone_snapshot','phone_screenshot','phone_open_app','phone_click','phone_set_text','phone_scroll','phone_back','phone_stop'].includes(parsed?.params?.name)?parsed.params.name:undefined;console.log(JSON.stringify({event:'mcp_request',method,tool,status:response.status}));}return response;}catch(error){return fail(error.message==='body_too_large'?'body_too_large':'invalid_request',error.message==='body_too_large'?413:400);}
+  try{const parsed=!new URL(request.url).pathname.startsWith('/uploads/')&&['POST','PUT','PATCH','DELETE'].includes(request.method)?await body(request):undefined;const response=await this.handle(request,parsed);if(new URL(request.url).pathname==='/token'&&response.status>=400){const failure=await response.clone().json().catch(()=>({}));console.log(JSON.stringify({event:'oauth_token_error',status:response.status,error:typeof failure.error==='string'&&/^[a-z_]{1,60}$/.test(failure.error)?failure.error:'invalid_request'}));}if(new URL(request.url).pathname==='/mcp'){const method=['initialize','notifications/initialized','tools/list','tools/call','ping'].includes(parsed?.method)?parsed.method:'other';const tool=['phone_connection','phone_status','phone_notifications','phone_reply_notification','phone_snapshot','phone_screenshot','phone_open_app','phone_click','phone_set_text','phone_scroll','phone_back','phone_stop'].includes(parsed?.params?.name)?parsed.params.name:undefined;console.log(JSON.stringify({event:'mcp_request',method,tool,status:response.status}));}return response;}catch(error){return fail(error.message==='body_too_large'?'body_too_large':'invalid_request',error.message==='body_too_large'?413:400);}
  }
  async handle(request,parsed){
   const url=new URL(request.url),path=url.pathname,method=request.method;
